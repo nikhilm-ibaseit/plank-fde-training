@@ -10,3 +10,7 @@ coverage/
 *.log
 .vercel/
 .turbo/
+next-env.d.ts
+*.tsbuildinfo
+*.pem
+.ibaseiq/
