@@ -15,7 +15,7 @@ An enterprise workflow platform, built through Plank's AI FDE Course. One Next.j
 - Generated shadcn components live in `src/components/ui`, our own in `src/components`, and shared code in `src/lib`.
 - Import with the `@/` alias.
 - Use Server Components by default. Add `"use client"` only for state, effects or browser APIs, on the smallest component that needs it.
-- Only `src/lib/config.ts` reads `process.env`. Create it with the first setting; everything else imports from it.
+- Only `src/lib/config.ts` reads `process.env`; everything else imports from it.
 - Cache Components is on. Wrap components that read request-time or uncached data in `Suspense`.
 - Never commit secrets. `.env*` files are ignored, except `.env.example`.
 
