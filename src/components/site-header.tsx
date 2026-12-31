@@ -8,9 +8,14 @@ export function SiteHeader() {
         <Link href="/" className="font-semibold tracking-tight">
           WorkBot
         </Link>
-        <Button asChild variant="ghost">
-          <Link href="/settings">Settings</Link>
-        </Button>
+        <nav className="flex items-center gap-2">
+          <Button asChild variant="ghost">
+            <Link href="/requests">Requests</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/settings">Settings</Link>
+          </Button>
+        </nav>
       </div>
     </header>
   );
