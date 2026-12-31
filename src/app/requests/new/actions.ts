@@ -2,8 +2,9 @@
 
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { requestSchema } from "@/lib/requests";
-import { createRequest } from "@/lib/requests-store";
+import { requestInputSchema } from "@/lib/request-model";
+import { createRequest } from "@/lib/requests";
+import { track } from "@/lib/analytics";
 
 export async function createRequestAction(
   _prevState: { errors?: Record<string, string[]> } | undefined,
@@ -16,13 +17,17 @@ export async function createRequestAction(
     priority: formData.get("priority"),
   };
 
-  const result = requestSchema.safeParse(rawData);
+  const result = requestInputSchema.safeParse(rawData);
 
   if (!result.success) {
     const error = result.error;
     return { errors: z.flattenError(error).fieldErrors };
   }
 
-  createRequest(result.data);
+  const request = await createRequest(result.data);
+  await track("request_submitted", {
+    requestId: request.id,
+    team: request.team,
+  });
   redirect("/requests");
 }

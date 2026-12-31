@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { listRequests } from "@/lib/requests-store";
+import { listRequests } from "@/lib/requests";
 import { Suspense } from "react";
-import type { Request } from "@/lib/requests";
+import type { WorkRequest } from "@/lib/request-model";
 
 export const metadata: Metadata = { title: "Admin Overview" };
 
@@ -16,13 +16,14 @@ export default function AdminPage() {
 }
 
 async function AdminOverview() {
-  const requests = listRequests();
+  const requests = await listRequests();
 
   const statusCounts = {
-    new: requests.filter((r: Request) => r.status === "new").length,
-    "in-progress": requests.filter((r: Request) => r.status === "in-progress")
-      .length,
-    done: requests.filter((r: Request) => r.status === "done").length,
+    new: requests.filter((r: WorkRequest) => r.status === "new").length,
+    "in-progress": requests.filter(
+      (r: WorkRequest) => r.status === "in-progress",
+    ).length,
+    done: requests.filter((r: WorkRequest) => r.status === "done").length,
   };
 
   const latestRequests = requests.slice(0, 5);
@@ -66,8 +67,8 @@ async function AdminOverview() {
           <p className="text-muted-foreground">No requests yet</p>
         ) : (
           <div className="space-y-2">
-            {latestRequests.map((request: Request, index: number) => (
-              <Card key={index}>
+            {latestRequests.map((request: WorkRequest) => (
+              <Card key={request.id}>
                 <CardContent className="flex items-center justify-between p-4">
                   <div>
                     <p className="font-medium">{request.title}</p>

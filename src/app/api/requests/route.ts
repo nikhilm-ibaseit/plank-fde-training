@@ -1,15 +1,15 @@
-import { requestSchema } from "@/lib/requests";
-import { createRequest, listRequests } from "@/lib/requests-store";
+import { requestInputSchema } from "@/lib/request-model";
+import { createRequest, listRequests } from "@/lib/requests";
 
 export async function GET() {
-  const requests = listRequests();
+  const requests = await listRequests();
   return Response.json(requests);
 }
 
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    const result = requestSchema.safeParse(data);
+    const result = requestInputSchema.safeParse(data);
 
     if (!result.success) {
       return Response.json(
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const newRequest = createRequest(result.data);
+    const newRequest = await createRequest(result.data);
     return Response.json(newRequest, { status: 201 });
   } catch {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });

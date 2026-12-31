@@ -1,13 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { GET, POST } from "./route";
-import type { Request } from "@/lib/requests";
 
 describe("/api/requests", () => {
   beforeEach(() => {
-    const globalForRequests = globalThis as unknown as {
-      requests?: Request[];
-    };
-    globalForRequests.requests = [];
+    process.env.DATABASE_URL = "memory://";
   });
 
   describe("GET", () => {

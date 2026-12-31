@@ -9,9 +9,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { listRequests } from "@/lib/requests-store";
+import { listRequests } from "@/lib/requests";
 import { Suspense } from "react";
-import { requestFiltersSchema, type Request } from "@/lib/requests";
+import { requestFiltersSchema, type WorkRequest } from "@/lib/request-model";
 
 export const instant = false;
 
@@ -37,7 +37,7 @@ async function RequestsList({
 }: {
   filters: { team?: string; status?: string };
 }) {
-  const allRequests = listRequests();
+  const allRequests = await listRequests();
   const requests = allRequests.filter((request) => {
     if (filters.team && request.team !== filters.team) return false;
     if (filters.status && request.status !== filters.status) return false;
@@ -106,8 +106,8 @@ async function RequestsList({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {requests.map((request: Request, index: number) => (
-              <TableRow key={index}>
+            {requests.map((request: WorkRequest) => (
+              <TableRow key={request.id}>
                 <TableCell className="font-medium">
                   <Link href={`/requests/${request.id}`}>{request.title}</Link>
                 </TableCell>

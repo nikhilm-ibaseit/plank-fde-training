@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getRequest } from "@/lib/requests-store";
+import { getRequest } from "@/lib/requests";
 import { setStatus } from "./actions";
+import { track } from "@/lib/analytics";
 
 export const instant = false;
 
@@ -15,17 +16,20 @@ export default async function RequestDetailPage({
   params,
 }: RequestDetailPageProps) {
   const { id } = await params;
-  const requestId = parseInt(id, 10);
 
-  if (isNaN(requestId)) {
+  if (
+    !id.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+  ) {
     notFound();
   }
 
-  const request = getRequest(requestId);
+  const request = await getRequest(id);
 
   if (!request) {
     notFound();
   }
+
+  await track("request_viewed", { requestId: request.id, team: request.team });
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
@@ -78,7 +82,7 @@ export default async function RequestDetailPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  formAction={setStatus.bind(null, requestId, "new")}
+                  formAction={setStatus.bind(null, request.id, "new")}
                 >
                   New
                 </Button>
@@ -87,7 +91,7 @@ export default async function RequestDetailPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  formAction={setStatus.bind(null, requestId, "in-progress")}
+                  formAction={setStatus.bind(null, request.id, "in-progress")}
                 >
                   In Progress
                 </Button>
@@ -96,7 +100,7 @@ export default async function RequestDetailPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  formAction={setStatus.bind(null, requestId, "done")}
+                  formAction={setStatus.bind(null, request.id, "done")}
                 >
                   Done
                 </Button>
