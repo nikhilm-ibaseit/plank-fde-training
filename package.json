@@ -9,7 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "test": "vitest run",
-    "check": "eslint --max-warnings 0 && prettier --check . && next typegen && tsc --noEmit && pnpm test && next build"
+    "check": "eslint --max-warnings 0 && prettier --check . && next typegen && tsc --noEmit && pnpm test && next build && pnpm --filter site check"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

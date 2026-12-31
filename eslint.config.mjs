@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local agent worktrees hold full copies of the repo.
     ".ibaseiq/**",
+    // Site has its own ESLint config.
+    "site/**",
   ]),
 ]);
 

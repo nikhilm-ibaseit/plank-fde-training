@@ -11,18 +11,38 @@ import {
 } from "@/components/ui/table";
 import { listRequests } from "@/lib/requests-store";
 import { Suspense } from "react";
-import type { Request } from "@/lib/requests";
+import { requestFiltersSchema, type Request } from "@/lib/requests";
 
-export default function RequestsPage() {
+export const instant = false;
+
+interface RequestsPageProps {
+  searchParams: Promise<{ team?: string; status?: string }>;
+}
+
+export default async function RequestsPage({
+  searchParams,
+}: RequestsPageProps) {
+  const params = await searchParams;
+  const filters = requestFiltersSchema.parse(params);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <RequestsList />
+      <RequestsList filters={filters} />
     </Suspense>
   );
 }
 
-async function RequestsList() {
-  const requests = listRequests();
+async function RequestsList({
+  filters,
+}: {
+  filters: { team?: string; status?: string };
+}) {
+  const allRequests = listRequests();
+  const requests = allRequests.filter((request) => {
+    if (filters.team && request.team !== filters.team) return false;
+    if (filters.status && request.status !== filters.status) return false;
+    return true;
+  });
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
@@ -31,6 +51,41 @@ async function RequestsList() {
         <Button asChild>
           <Link href="/requests/new">New request</Link>
         </Button>
+      </div>
+
+      <div className="mb-6 flex gap-4">
+        <div className="flex gap-2">
+          <Link
+            href="/requests"
+            className={`text-sm ${!filters.team ? "font-semibold" : "text-muted-foreground"}`}
+          >
+            All teams
+          </Link>
+          <Link
+            href="/requests?team=operations"
+            className={`text-sm ${filters.team === "operations" ? "font-semibold" : "text-muted-foreground"}`}
+          >
+            Operations
+          </Link>
+          <Link
+            href="/requests?team=finance"
+            className={`text-sm ${filters.team === "finance" ? "font-semibold" : "text-muted-foreground"}`}
+          >
+            Finance
+          </Link>
+          <Link
+            href="/requests?team=support"
+            className={`text-sm ${filters.team === "support" ? "font-semibold" : "text-muted-foreground"}`}
+          >
+            Support
+          </Link>
+          <Link
+            href="/requests?team=engineering"
+            className={`text-sm ${filters.team === "engineering" ? "font-semibold" : "text-muted-foreground"}`}
+          >
+            Engineering
+          </Link>
+        </div>
       </div>
 
       {requests.length === 0 ? (
@@ -53,7 +108,9 @@ async function RequestsList() {
           <TableBody>
             {requests.map((request: Request, index: number) => (
               <TableRow key={index}>
-                <TableCell className="font-medium">{request.title}</TableCell>
+                <TableCell className="font-medium">
+                  <Link href={`/requests/${request.id}`}>{request.title}</Link>
+                </TableCell>
                 <TableCell className="capitalize">{request.team}</TableCell>
                 <TableCell>
                   <Badge
