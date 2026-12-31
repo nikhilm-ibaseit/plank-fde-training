@@ -79,6 +79,7 @@ export async function updateRequestStatus(
   id: string,
   status: string,
 ): Promise<WorkRequest | undefined> {
+  const validStatus = workRequestSchema.shape.status.parse(status);
   const db = await getDb();
   const rows = await db.query<{
     id: string;
@@ -93,7 +94,7 @@ export async function updateRequestStatus(
      set status = $2
      where id = $1
      returning id, title, details, team, priority, status, created_at as "createdAt"`,
-    [id, status],
+    [id, validStatus],
   );
   if (rows.length === 0) return undefined;
   const row = rows[0];
