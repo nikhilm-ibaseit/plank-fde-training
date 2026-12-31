@@ -77,7 +77,7 @@ export default async function RequestDetailPage({
             <h3 className="mb-2 text-sm font-medium text-muted-foreground">
               Change status
             </h3>
-            <div className="flex gap-2">
+            <form className="flex gap-2">
               {request.status !== "new" && (
                 <Button
                   variant="outline"
@@ -105,7 +105,7 @@ export default async function RequestDetailPage({
                   Done
                 </Button>
               )}
-            </div>
+            </form>
           </div>
         </CardContent>
       </Card>
