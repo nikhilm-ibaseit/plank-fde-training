@@ -78,5 +78,27 @@ describe("/api/requests", () => {
       );
       expect(response.status).toBe(400);
     });
+
+    it("does not report a database failure as invalid JSON", async () => {
+      const cache = globalThis as { db?: unknown };
+      const saved = cache.db;
+      cache.db = { query: () => Promise.reject(new Error("database down")) };
+      try {
+        const response = POST(
+          new Request("http://localhost/api/requests", {
+            method: "POST",
+            body: JSON.stringify({
+              title: "Test",
+              details: "Details",
+              team: "operations",
+              priority: "high",
+            }),
+          }),
+        );
+        await expect(response).rejects.toThrow("database down");
+      } finally {
+        cache.db = saved;
+      }
+    });
   });
 });

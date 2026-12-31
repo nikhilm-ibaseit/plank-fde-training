@@ -7,20 +7,22 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  let data: unknown;
   try {
-    const data = await request.json();
-    const result = requestInputSchema.safeParse(data);
-
-    if (!result.success) {
-      return Response.json(
-        { error: "Invalid request data", details: result.error },
-        { status: 400 },
-      );
-    }
-
-    const newRequest = await createRequest(result.data);
-    return Response.json(newRequest, { status: 201 });
+    data = await request.json();
   } catch {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
+
+  const result = requestInputSchema.safeParse(data);
+  if (!result.success) {
+    return Response.json(
+      { error: "Invalid request data", details: result.error },
+      { status: 400 },
+    );
+  }
+
+  // A database failure is not the caller's fault: Next.js answers 500.
+  const newRequest = await createRequest(result.data);
+  return Response.json(newRequest, { status: 201 });
 }
