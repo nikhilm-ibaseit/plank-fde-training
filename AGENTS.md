@@ -24,6 +24,14 @@ An enterprise workflow platform, built through Plank's AI FDE Course. One Next.j
 - One small feature per branch and pull request, merged with a merge commit.
 - Keep commits small and their messages honest.
 
+## Skills and Agents
+
+- `/component <Name>`: scaffold a React component with test file
+- `/api-route <name> [methods]`: scaffold an API route with Zod validation and tests
+- `/pre-deploy`: run type check, tests, console.log search, and environment variable checks
+- `/pr-review [n]`: run three parallel reviewers (bug-hunter, performance-reviewer, security-reviewer) on a pull request
+- PostToolUse hook runs Prettier on every Edit or Write
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
