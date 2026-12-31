@@ -4,8 +4,8 @@ import { databaseServer } from "../src/mcp/database";
 
 const url = process.env.DATABASE_URL;
 
-if (!url || !url.startsWith("postgres://")) {
-  console.error("DATABASE_URL must be a postgres:// URL");
+if (!url || !/^postgres(ql)?:\/\//.test(url)) {
+  console.error("DATABASE_URL must be a postgres:// or postgresql:// URL");
   process.exit(1);
 }
 
